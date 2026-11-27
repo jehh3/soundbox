@@ -1,7 +1,30 @@
 import 'package:flutter/material.dart';
 
-class Playlist extends StatelessWidget {
+class Playlist extends StatefulWidget {
   const Playlist({super.key});
+
+  @override
+  State<Playlist> createState() => _PlaylistState();
+}
+
+class _PlaylistState extends State<Playlist> {
+  final _pesquisa = TextEditingController();
+  String? _erro;
+  String? _termo;
+
+  void _pesquisar() {
+    final termo = _pesquisa.text.trim();
+    setState(() {
+      _erro = termo.isEmpty ? 'Digite o nome de uma música.' : null;
+      _termo = termo.isEmpty ? null : termo;
+    });
+  }
+
+  @override
+  void dispose() {
+    _pesquisa.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +84,37 @@ class Playlist extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
+                TextField(
+                  controller: _pesquisa,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _pesquisar(),
+                  onChanged: (_) {
+                    if (_erro != null) {
+                      setState(() => _erro = null);
+                    }
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Pesquisar música',
+                    hintText: 'Digite o nome da música',
+                    prefixIcon: const Icon(Icons.search),
+                    border: const OutlineInputBorder(),
+                    errorText: _erro,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _pesquisar,
+                    child: const Text('Pesquisar'),
+                  ),
+                ),
+                if (_termo != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text('Você pesquisou por: $_termo'),
+                  ),
                 const SizedBox(height: 24),
                 const Text('Minhas playlists',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
